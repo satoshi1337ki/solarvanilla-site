@@ -36,6 +36,16 @@
     <div class="profile-card" id="profile">
       <p class="profile-status" id="profile-status">Проверяем вход…</p>
     </div>
+
+    <div class="profile-card" style="margin-top: 18px">
+      <h3 class="profile-name">Проверка вайтлиста</h3>
+      <p class="profile-hint">Введи ник в Minecraft — покажем, добавлен ли он в вайтлист сервера.</p>
+      <form id="wl-form" style="display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap">
+        <input id="wl-nick" type="text" maxlength="16" autocomplete="off" placeholder="Ник" style="flex: 1 1 200px; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.04); color: inherit; font: inherit">
+        <button class="btn" type="submit">Проверить</button>
+      </form>
+      <p class="profile-hint" id="wl-result" aria-live="polite"></p>
+    </div>
   </section>
 </main>
 
@@ -113,7 +123,82 @@
       try { localStorage.removeItem(TOKEN_KEY); } catch {}
     });
 
-    box.append(head, grid, logout);
+    box.append(head, grid, renderNickControl(player), logout);
+  }
+
+  function renderNickControl(player) {
+    const wrap = el('div', '');
+    wrap.style.marginTop = '18px';
+    wrap.append(el('h4', 'profile-name', 'Сменить ник'));
+    wrap.append(el('p', 'profile-hint', 'Заявка уйдёт модератору. Менять можно раз в сутки.'));
+
+    const form = document.createElement('form');
+    form.style.cssText = 'display:flex;gap:10px;margin-top:10px;flex-wrap:wrap';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 16;
+    input.autocomplete = 'off';
+    input.placeholder = 'Новый ник';
+    input.value = player.nick || '';
+    input.style.cssText = 'flex:1 1 200px;padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:inherit;font:inherit';
+
+    const button = el('button', 'btn', 'Отправить');
+    button.type = 'submit';
+    const note = el('p', 'profile-hint', '');
+
+    form.append(input, button);
+    wrap.append(form, note);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const nick = input.value.trim();
+      if (!/^[A-Za-z0-9_]{3,16}$/.test(nick)) {
+        note.textContent = 'Ник: 3–16 символов, латиница, цифры и _.';
+        return;
+      }
+      note.textContent = 'Отправляем…';
+      try {
+        const res = await fetch(AUTH_BASE + '/api/nick', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...(sessionToken() ? { Authorization: 'Bearer ' + sessionToken() } : {}) },
+          body: JSON.stringify({ nick }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          note.textContent = 'Заявка на ник ' + nick + ' отправлена модератору.';
+          return;
+        }
+        const map = {
+          already_pending: 'Заявка уже на проверке.',
+          cooldown: 'Менять ник можно раз в сутки.',
+          same_nick: 'Это твой текущий ник.',
+          bad_nick: 'Ник: 3–16 символов, латиница, цифры и _.',
+          not_approved: 'Смена ника доступна после принятия заявки.',
+          no_player: 'Ник не найден в данных сервера.',
+        };
+        note.textContent = map[data.error] || 'Не удалось отправить заявку.';
+      } catch {
+        note.textContent = 'Не удалось отправить заявку.';
+      }
+    });
+
+    (async () => {
+      try {
+        const token = sessionToken();
+        const res = await fetch(AUTH_BASE + '/api/nick', {
+          headers: token ? { Authorization: 'Bearer ' + token } : {},
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.request && data.request.status === 'pending') {
+          note.textContent = 'Заявка на ник ' + data.request.nick + ' ожидает проверки.';
+        }
+      } catch { /* тихо */ }
+    })();
+
+    return wrap;
   }
 
   const token = sessionToken();
@@ -135,6 +220,30 @@
     .catch(() => {
       status.textContent = 'Не удалось связаться с авторизацией. Попробуй позже.';
     });
+
+  const wlForm = document.getElementById('wl-form');
+  const wlNick = document.getElementById('wl-nick');
+  const wlResult = document.getElementById('wl-result');
+
+  wlForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const nick = wlNick.value.trim();
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(nick)) {
+      wlResult.textContent = 'Ник: 3–16 символов, латиница, цифры и _.';
+      return;
+    }
+    wlResult.textContent = 'Проверяем…';
+    try {
+      const res = await fetch(AUTH_BASE + '/api/whitelist?nick=' + encodeURIComponent(nick), { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'error');
+      wlResult.textContent = data.whitelisted
+        ? 'Ник ' + data.nick + ' в вайтлисте — можно заходить на сервер.'
+        : 'Ника ' + nick + ' нет в вайтлисте. Подай заявку через Discord.';
+    } catch {
+      wlResult.textContent = 'Не удалось проверить. Попробуй позже.';
+    }
+  });
 </script>
 <script src="script.js"></script>
 </body>
