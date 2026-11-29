@@ -37,6 +37,10 @@
       <p class="profile-status" id="profile-status">Проверяем вход…</p>
     </div>
 
+    <div class="profile-card" id="mc-profile" hidden style="margin-top: 18px">
+      <p class="profile-status">Профиль Minecraft появится после входа.</p>
+    </div>
+
     <div class="profile-card" style="margin-top: 18px">
       <h3 class="profile-name">Проверка вайтлиста</h3>
       <p class="profile-hint">Введи ник в Minecraft — покажем, добавлен ли он в вайтлист сервера.</p>
@@ -124,6 +128,114 @@
     });
 
     box.append(head, grid, renderNickControl(player), logout);
+    renderMc(data.mc);
+  }
+
+  const MC_BASE = 'https://cdn.jsdelivr.net/gh/InventivetalentDev/minecraft-assets@1.21.11/assets/minecraft/textures/';
+
+  function formatPlaytime(seconds) {
+    const total = Math.max(0, Number(seconds) || 0);
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    if (hours <= 0) return minutes + ' мин';
+    if (minutes <= 0) return hours + ' ч';
+    return hours + ' ч ' + minutes + ' мин';
+  }
+
+  function formatWhen(epochSeconds) {
+    if (!epochSeconds) return '—';
+    const date = new Date(Number(epochSeconds) * 1000);
+    if (Number.isNaN(date.getTime())) return '—';
+    return date.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function itemSlot(item, index) {
+    const cell = document.createElement('div');
+    cell.className = 'mc-slot';
+    cell.title = (item && item.name) ? item.name : (item ? item.id : 'пусто');
+
+    if (item && item.id) {
+      const short = String(item.id).split(':').pop();
+      const img = document.createElement('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.src = MC_BASE + 'item/' + short + '.png';
+      img.addEventListener('error', () => {
+        if (img.dataset.fallback) {
+          img.remove();
+          cell.append(el('span', 'mc-fallback', short.slice(0, 2)));
+        } else {
+          img.dataset.fallback = '1';
+          img.src = MC_BASE + 'block/' + short + '.png';
+        }
+      });
+      cell.append(img);
+      if (Number(item.n) > 1) cell.append(el('span', 'n', String(item.n)));
+      if (item.ench) cell.classList.add('ench');
+    }
+    return cell;
+  }
+
+  function inventoryGrid(items, slots, cols) {
+    const map = new Map();
+    (items || []).forEach((item) => { if (item) map.set(Number(item.s), item); });
+    const grid = el('div', 'mc-inv');
+    grid.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+    for (let i = 0; i < slots; i += 1) {
+      grid.append(itemSlot(map.get(i), i));
+    }
+    return grid;
+  }
+
+  function renderMc(mc) {
+    const card = document.getElementById('mc-profile');
+    card.textContent = '';
+    card.hidden = false;
+
+    if (!mc) {
+      card.append(el('h3', 'profile-name', 'Minecraft'));
+      card.append(el('p', 'profile-hint', 'Сервер ещё не присылал статистику для твоего ника. Зайди в игру — данные появятся в течение минуты.'));
+      return;
+    }
+
+    const head = el('div', 'mc-head');
+    const title = el('div', '');
+    title.append(el('h3', 'profile-name', mc.nick || 'Minecraft'));
+    title.append(el('p', 'profile-hint', 'Профиль на сервере SolarVanilla'));
+    const badge = el('span', 'mc-badge' + (mc.online ? ' on' : ''), mc.online ? 'сейчас в игре' : 'офлайн');
+    head.append(title, badge);
+
+    const grid = el('dl', 'profile-grid');
+    [
+      ['Время в игре', formatPlaytime(mc.playtimeSeconds)],
+      ['Последний вход', formatWhen(mc.lastSeen)],
+      ['Инвентарь', (mc.inventory || []).length + ' предметов'],
+      ['Эндер-сундук', (mc.ender || []).length + ' предметов'],
+    ].forEach(([label, value]) => {
+      const row = el('div', 'profile-row');
+      row.append(el('dt', '', label), el('dd', '', String(value)));
+      grid.append(row);
+    });
+
+    card.append(head, grid);
+
+    const invWrap = el('div', 'mc-inv-wrap');
+    invWrap.append(el('p', 'mc-sub', 'инвентарь'));
+    invWrap.append(inventoryGrid(mc.inventory, 36, 9));
+    const extra = el('div', 'mc-extra');
+    const bySlot = new Map(((mc.inventory || [])).map((item) => [Number(item.s), item]));
+    [36, 37, 38, 39, 40].forEach((slot) => extra.append(itemSlot(bySlot.get(slot), slot)));
+    invWrap.append(extra);
+    card.append(invWrap);
+
+    const enderWrap = el('div', 'mc-inv-wrap');
+    enderWrap.append(el('p', 'mc-sub', 'эндер-сундук'));
+    enderWrap.append(inventoryGrid(mc.ender, 27, 9));
+    card.append(enderWrap);
+
+    if (mc.stale) {
+      card.append(el('p', 'profile-hint', 'Данные обновлялись больше 5 минут назад.'));
+    }
   }
 
   function renderNickControl(player) {
