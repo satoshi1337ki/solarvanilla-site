@@ -450,3 +450,6 @@ html.intro:not(.is-ready) .footer { visibility: hidden; }
   gap: 6px;
   margin-top: 8px;
 }
+
+/* шапка должна быть выше контента, иначе после прокрутки секции перекрывают меню */
+.nav { z-index: 50; }
