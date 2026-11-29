@@ -47,8 +47,20 @@
 
 <script>
   const AUTH_BASE = 'https://solarvanilla-auth.solarclient-ru.workers.dev';
+  const TOKEN_KEY = 'solar_session_token';
   const box = document.getElementById('profile');
   const status = document.getElementById('profile-status');
+
+  (function readToken() {
+    const m = location.hash.match(/^#s=(.+)$/);
+    if (!m) return;
+    try { localStorage.setItem(TOKEN_KEY, decodeURIComponent(m[1])); } catch {}
+    history.replaceState(null, '', location.pathname + location.search);
+  })();
+
+  function sessionToken() {
+    try { return localStorage.getItem(TOKEN_KEY); } catch { return null; }
+  }
 
   function el(tag, cls, text) {
     const node = document.createElement(tag);
@@ -97,17 +109,29 @@
 
     const logout = el('a', 'profile-logout', 'Выйти');
     logout.href = AUTH_BASE + '/auth/logout';
+    logout.addEventListener('click', () => {
+      try { localStorage.removeItem(TOKEN_KEY); } catch {}
+    });
 
     box.append(head, grid, logout);
   }
 
-  fetch(AUTH_BASE + '/api/me', { credentials: 'include', cache: 'no-store' })
+  const token = sessionToken();
+  fetch(AUTH_BASE + '/api/me', {
+    credentials: 'include',
+    cache: 'no-store',
+    headers: token ? { Authorization: 'Bearer ' + token } : {},
+  })
     .then((res) => {
       if (res.status === 401) return null;
       if (!res.ok) throw new Error('status ' + res.status);
       return res.json();
     })
-    .then((data) => (data && data.authenticated ? renderProfile(data) : renderLogin()))
+    .then((data) => {
+      if (data && data.authenticated) return renderProfile(data);
+      try { localStorage.removeItem(TOKEN_KEY); } catch {}
+      renderLogin();
+    })
     .catch(() => {
       status.textContent = 'Не удалось связаться с авторизацией. Попробуй позже.';
     });
