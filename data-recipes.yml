@@ -1,0 +1,473 @@
+# !!! IMPORTANT: BreweryX configuration files do NOT support external comments! If you add any comments, they will be overwritten !!!
+# -- Рецепты напитков--
+
+# Удобный и локализованный гайд на этот раздел можно найти по ссылке - https://brewery.lumamc.net/ru/guide/recipies/
+
+# enabled: true/false - позволяет выключить напиток, не удаляя его из файла
+
+# name: Имя, ИЛИ три различных имени для плохого/среднего/хорошего качества напитка (Поддерживает цвет: &6 или hex - &#123123)
+#   пример: name: 'Плохое пиво/Среднее пиво/&6&lПИЗДАТОЕ ПИВО'
+
+# ingredients: 'ID/Количество'
+#   https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Material.html
+#   Вещи из других плагинов вписывать с префиксом: 'plugin:id/кол-во' (Сейчас поддерживаются Brewery, Garden (BreweryX Garden Addon), Oraxen, ItemsAdder, Nexo, Slimefun).
+#   Например: '- itemsadder:grape/5'
+#   Кастом итемы (из custom-items.yml) вписываются просто по их ID, без префикса (Например, '- vinograd/10')
+#   Также можно использовать одни напитки в качестве ингредиентов для других. Формат выглядит вот так: 'brewery:ID/число'
+#   Например: '- brewery:wheatbeer/1'
+
+# cookingtime: Время, в минутах, которое ингредиенты должны вариться в котле.
+
+# distillruns: Сколько кругов дистилляции на зельеварке напиток должен пройти.
+
+# distilltime: Сколько секунд занимает один круг дистилляции (Время по умолчанию - 40 сек. Дефолтное время для ванильных зелий - 20 сек)
+
+# wood: Из какого дерева должна быть бочка:
+#   0=Любое 1=Береза 2=Дуб 3=Тропическое 4=Ель
+#   5=Акация 6=Темный дуб 7=Багровое 8=Искаженное 9=Мангровое
+#   10=Вишневое 11=Бамбуковое 12=Резная Медь 13=Бледный Дуб
+#     Вместо номера можно также указывать название или ID.
+#     Возможные варианты:
+#     wood: 13
+#     wood: pale_oak
+#     wood: pale oak
+#   Если включено настаивание в ванильных майнкрафтовских бочках, то они считаются за дубовые.
+
+# age: Сколько "лет" напиток должен настояться в бочке.
+
+# color: Цвет готового зелья
+#   Возможные цвета: DARK_RED, RED, BRIGHT_RED, ORANGE, YELLOW, PINK, PURPLE, BLUE, CYAN, WATER, TEAL, OLIVE, GREEN, LIME, BLACK, GREY, BRIGHT_GREY, WHITE
+#   Или RGB-цвета (color: 99FF33)
+
+# difficulty: Сложность напитка. Чем выше - тем более точно нужно будет следовать рецепту, чтобы напиток получился 5-звездным
+
+# alcohol: Количество опьянения, которое добавляется при употреблении (до 100, поддерживаются отрицательные значения)
+
+# lore: Описание готового напитка (Поддерживает цвет: &6, или &#AABBCC)
+#   при помощи плюсов можно указать разное описание для разных кровней качества: + bad, ++ normal, +++ good.
+#   - +++ Крутейшее пойло.
+#   - ++ Ну такое...
+#   - + Эх щас бы сливок на соски себе намазать...
+
+# servercommands: Команды, выполняемые СЕРВЕРОМ при употреблении (Плейсхолдеры: %player_name%  %quality%)
+#   Как и описания, поддерживает различные уровни качества: + bad, ++ normal, +++ good.
+#   - +++ op %player_name%
+#   - ++ money give %player_name% 10
+#   - + essentials:heal %player_name%
+#  Команды могут быть отложены, если добавить "/ <число>s" в конце:
+#   - op Jsinco / 3s
+#  Вместо s (секунды) можно использовать m или h (минуты или часы)
+
+# playercommands: Команды, выполняемые ОТ ЛИЦА ИГРОКА при употреблении (Плейсхолдеры: %player_name%  %quality%)
+#   Как и описания, поддерживает различные уровни качества: + bad, ++ normal, +++ good.
+#   - +++ spawn
+#   - ++ home
+#   - + suicide
+#  Команды могут быть отложены, если добавить "/ <число>s" в конце:
+#   - op Jsinco / 3s
+#  Вместо s (секунды) можно использовать m или h (минуты или часы)
+
+# drinkmessage: Сообщение в чате, которое показывается игроку при употреблении.
+
+# drinktitle: Сообщение на экране, которое показывается при употреблении
+
+# glint: true/false - должен ли готовый напиток сиять как зачарованный предмет
+
+# customModelData: номер Custom Model Data.
+#   Можно указать один, а можно сразу для всех уровней качества:
+#   customModelData: 1
+#   customModelData: 1/2/3
+
+# effects: ID/уровень/длительность. Эффект, который накладывается при выпивании.
+#   Айдишники эффектов: https://hub.spigotmc.org/javadocs/spigot/org/bukkit/potion/PotionEffectType.html
+#   ВАЖНО!!! Если ваша версия ниже 1.20.5, то некоторые эффекты у вас будут иметь другие ID, а не те, что по ссылке выше. Таков костыль баккита, существовавший до 1.20.5:
+#   Мгновенный урон - HARM, лечение - HEAL, тошнота - CONFUSION, медлительность - SLOW, прыгучесть - JUMP, спешка - FAST_DIGGING, сила - INCREASE_DAMAGE.
+#   Уровень и длительность эффекта поддерживают разброс в зависимости от качества приготовления при помощи "-",
+#   например: 'SPEED/1-2/30-40' = Скорость I на 30 сек. при худшем качестве и Скорость II на 40 сек. при лучшем качестве.
+#   Разброс может быть и в обратную сторону: 'POISON/3-1/20-5' = меньшее отравление при повышении качества.
+#   Максимальная длительность - 1638 секунд. Мгновенным эффектам, по типу Лечения, необязательно указывать длительность.
+recipes:
+  ex:
+    enabled: false
+    name: Bad Example/Example/Good Example
+    ingredients:
+    - BEDROCK/2
+    - SPRUCE_PLANKS/8
+    - BEDROCK/1
+    - Brewery:Wheatbeer/2
+    - ExoticGarden:Grape/3
+    - ex-item/4
+    cookingtime: 3
+    distillruns: 2
+    distilltime: 60
+    wood: 4
+    age: 11
+    color: DARK_RED
+    difficulty: 3
+    alcohol: 14
+    lore:
+    - This is an example brew
+    - ++Just a normal Example
+    - This text would be on the brew
+    - + Smells disgusting
+    - ++ Smells alright
+    - +++ Smells really good
+    servercommands:
+    - +++ weather clear
+    - + weather rain
+    playercommands:
+    - homes
+    drinkmessage: Tastes good
+    drinktitle: Warms you from inside
+    glint: true
+    customModelData: 556/557/557
+    effects:
+    - FIRE_RESISTANCE/20
+    - INSTANT_HEALTH/1
+    - WEAKNESS/2-3/50-60
+    - POISON/1-0/20-0
+  wheatbeer:
+    name: Скисшее пшеничное пиво/Пшеничное пиво/Хорошее пшеничное пиво
+    ingredients:
+    - WHEAT/3
+    cookingtime: 8
+    distillruns: 0
+    wood: 1
+    age: 2
+    color: ffb84d
+    difficulty: 1
+    alcohol: 5
+    lore:
+    - +++ &8Refreshing
+  beer:
+    name: Скисшее пиво/Пиво/Хорошее пиво
+    ingredients:
+    - WHEAT/6
+    cookingtime: 8
+    distillruns: 0
+    wood: 0
+    age: 3
+    color: ffd333
+    difficulty: 1
+    alcohol: 6
+    lore:
+    - +++ &8Crisp taste
+  darkbeer:
+    name: Скисшее тёмное пиво/Тёмное пиво/Хорошее тёмное пиво
+    ingredients:
+    - WHEAT/6
+    cookingtime: 8
+    distillruns: 0
+    wood: 6
+    age: 8
+    color: '650013'
+    difficulty: 2
+    alcohol: 7
+    lore:
+    - +++ &8Roasted taste
+  wine:
+    name: Красное вино
+    ingredients:
+    - SWEET_BERRIES/5
+    cookingtime: 5
+    distillruns: 0
+    wood: 0
+    age: 20
+    color: RED
+    difficulty: 4
+    alcohol: 8
+    lore:
+    - + &8Harsh
+    - + &8Corked
+    - ++ &8Mellow
+    - +++ &8Full-Bodied
+  mead:
+    name: Неудачная медовуха/Медовуха/&6Золотая медовуха
+    ingredients:
+    - SUGAR_CANE/6
+    cookingtime: 3
+    distillruns: 0
+    wood: 2
+    age: 4
+    color: ORANGE
+    difficulty: 2
+    alcohol: 9
+    lore:
+    - +++ Has a golden shine
+  ap_mead:
+    name: Яблочная медовуха/Сладкая яблочная медовуха/&6Сладкая золотая медовуха
+    ingredients:
+    - SUGAR_CANE/6
+    - APPLE/2
+    cookingtime: 4
+    distillruns: 0
+    wood: 2
+    age: 4
+    color: ORANGE
+    difficulty: 4
+    alcohol: 11
+    lore:
+    - Is there any Apple in this?
+    - Refreshing taste of Apple
+    - Sweetest hint of Apple
+    effects:
+    - WATER_BREATHING/1-2/150
+  cidre:
+    name: Плохой сидр/Яблочный сидр/Отличный яблочный сидр
+    ingredients:
+    - APPLE/14
+    cookingtime: 7
+    distillruns: 0
+    wood: 0
+    age: 3
+    color: f86820
+    difficulty: 4
+    alcohol: 7
+  apple_liquor:
+    name: Кислый кальвадос/Яблочный ликёр/Кальвадос
+    ingredients:
+    - APPLE/12
+    cookingtime: 16
+    distillruns: 3
+    wood: 5
+    age: 6
+    color: BRIGHT_RED
+    difficulty: 5
+    alcohol: 14
+    lore:
+    - +Sour like Acid
+    - +++ Good Apple Liquor
+  whiskey:
+    name: Невзрачный виски/Виски/Шотландский виски
+    ingredients:
+    - WHEAT/10
+    cookingtime: 10
+    distillruns: 2
+    distilltime: 50
+    wood: 4
+    age: 18
+    color: ORANGE
+    difficulty: 7
+    alcohol: 26
+    lore:
+    - '&7Single Malt'
+  rum:
+    name: Горький ром/Пряный ром/&6Золотой ром
+    ingredients:
+    - SUGAR_CANE/18
+    cookingtime: 6
+    distillruns: 2
+    distilltime: 30
+    wood: 2
+    age: 14
+    color: DARK_RED
+    difficulty: 6
+    alcohol: 30
+    lore:
+    - + &8Too bitter to drink
+    - ++ &8Spiced by the barrel
+    - +++ &eSpiced Gold
+    effects:
+    - FIRE_RESISTANCE/1/20-100
+    - POISON/1-0/30-0
+  vodka:
+    name: Плохая водка/Водка/Русская водка
+    ingredients:
+    - POTATO/10
+    cookingtime: 15
+    distillruns: 3
+    age: 0
+    color: WHITE
+    difficulty: 4
+    alcohol: 20
+    lore:
+    - + &8Almost undrinkable
+    effects:
+    - WEAKNESS/15
+    - POISON/10
+  shroom_vodka:
+    name: Грибная водка/Грибная водка/Водка со светящимся грибом
+    ingredients:
+    - POTATO/10
+    - RED_MUSHROOM/3
+    - BROWN_MUSHROOM/3
+    cookingtime: 18
+    distillruns: 5
+    age: 0
+    color: ff9999
+    difficulty: 7
+    alcohol: 18
+    lore:
+    - +++&aGlows in the dark
+    effects:
+    - WEAKNESS/80
+    - NAUSEA/27
+    - NIGHT_VISION/50-80
+    - BLINDNESS/12-2
+    - SLOWNESS/10-3
+  gin:
+    name: Бледный джин/Джин/Старый джин
+    ingredients:
+    - WHEAT/9
+    - blue-flowers/6
+    - APPLE/1
+    cookingtime: 6
+    distillruns: 2
+    color: 99ddff
+    difficulty: 6
+    alcohol: 20
+    lore:
+    - ++ With the
+    - ++ taste of juniper
+    - +++ Perfectly finished off
+    - +++ with juniper
+  tequila:
+    name: Мескаль/Текила/Текила аньехо
+    ingredients:
+    - CACTUS/8
+    cookingtime: 15
+    distillruns: 2
+    wood: 1
+    age: 12
+    color: f5f07e
+    difficulty: 5
+    alcohol: 20
+    lore:
+    - Desert spirit
+  absinthe:
+    name: Плохой абсент/Абсент/Крепкий абсент
+    ingredients:
+    - SHORT_GRASS/15
+    cookingtime: 3
+    distillruns: 6
+    distilltime: 80
+    color: GREEN
+    difficulty: 8
+    alcohol: 42
+    lore:
+    - +++&8High proof liquor
+    effects:
+    - POISON/15-25
+  gr_absinthe:
+    name: Плохой абсент/Зелёный абсент/Ярко-зелёный абсент
+    ingredients:
+    - SHORT_GRASS/17
+    - POISONOUS_POTATO/2
+    cookingtime: 5
+    distillruns: 6
+    distilltime: 85
+    color: LIME
+    difficulty: 9
+    alcohol: 46
+    lore:
+    - '&aLooks poisonous'
+    effects:
+    - POISON/25-40
+    - INSTANT_DAMAGE/2
+    - NIGHT_VISION/40-60
+  potato_soup:
+    name: Картофельный суп
+    ingredients:
+    - POTATO/5
+    - SHORT_GRASS/3
+    cookingtime: 3
+    color: ORANGE
+    difficulty: 1
+    effects:
+    - INSTANT_HEALTH/0-1
+  coffee:
+    name: Вчерашний кофе/Кофе/Крепкий кофе
+    ingredients:
+    - COCOA_BEANS/12
+    - MILK_BUCKET/2
+    cookingtime: 2
+    color: BLACK
+    difficulty: 3
+    alcohol: -6
+    lore:
+    - + &8Probably a week old
+    effects:
+    - REGENERATION/1/2-5
+    - SPEED/1/30-140
+  eggnog:
+    name: Яичный ликёр/Эггног/Адвокат
+    ingredients:
+    - EGG/5
+    - SUGAR/2
+    - MILK_BUCKET/1
+    cookingtime: 2
+    age: 3
+    color: ffe680
+    difficulty: 4
+    alcohol: 10
+    lore:
+    - Made with raw egg
+  g_vodka:
+    name: Прогоркшая водка/&6Золотая водка/&6Мерцающая золотая водка
+    ingredients:
+    - POTATO/10
+    - GOLD_NUGGET/2
+    cookingtime: 18
+    distillruns: 3
+    age: 0
+    color: ORANGE
+    difficulty: 6
+    alcohol: 20
+    effects:
+    - WEAKNESS/28
+    - POISON/4
+  fire_whiskey:
+    name: Порошковый виски/Горящий виски/Пламенный виски
+    ingredients:
+    - WHEAT/10
+    - BLAZE_POWDER/2
+    cookingtime: 12
+    distillruns: 3
+    distilltime: 55
+    wood: 4
+    age: 18
+    color: ORANGE
+    difficulty: 7
+    alcohol: 28
+    drinkmessage: You get a burning feeling in your mouth
+  hot_choc:
+    name: Горячий шоколад
+    ingredients:
+    - COOKIE/3
+    cookingtime: 2
+    color: DARK_RED
+    difficulty: 2
+    effects:
+    - HASTE/40
+  iced_coffee:
+    name: Водянистый кофе/Айс-кофе/Крепкий айс-кофе
+    ingredients:
+    - COOKIE/8
+    - SNOWBALL/4
+    - MILK_BUCKET/1
+    cookingtime: 1
+    color: BLACK
+    difficulty: 4
+    alcohol: -8
+    effects:
+    - REGENERATION/30
+    - SPEED/10
+
+# More recipe ideas:
+# Dandelion Liquor
+# Beetroot Spirit
+# Poppy Liquor: Macum/Grand Poppy
+# Bamboo Liquor: Chu Yeh Ching
+# Cachaca
+# Cognac
+# Sake
+# Buorbon
+# Moonshine
+# Different Wines
+# Brandy
+# Amaretto
+# etc. as well as variations like,
+# Pumpkin Spice Beer
+# Melon Vodka
+
+# There are a lot of items in Minecraft like Vines, Milk and items added by plugins that would make great ingredients.

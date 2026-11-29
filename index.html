@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script>document.documentElement.classList.add('intro');</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SolarVanilla — ванильное выживание Minecraft</title>
+<meta name="description" content="SolarVanilla — честное ванильное выживание на Paper 1.21.11: работают фермы, дюпы и размножение мобов, лобби с порталом, кросс-версия, защита от гриферства.">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="#top">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 2.2v2.6M12 19.2v2.6M2.2 12h2.6M19.2 12h2.6M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/></g></svg>
+    </span>
+    <span class="brand-name">ꜱᴏʟᴀʀ</span>
+  </a>
+  <nav class="nav-links">
+    <a href="#mechanics">Механики</a>
+    <a href="#start">Как зайти</a>
+    <a href="#rules">Правила</a>
+    <a href="recipes.html">Рецепты</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <a class="nav-cta" href="#start">Играть <span aria-hidden="true">↗</span></a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <p class="kicker">Paper 1.21.11 · ванильное выживание</p>
+    <h1><span class="serif">SolarVanilla</span><span class="thin">выживание без ограничений</span></h1>
+    <p class="lead">Фермы и дюпы работают, мобы размножаются, механики остаются ванильными. Никаких лишних плагинов, которые ломают игру, — только мир, игроки и твои постройки.</p>
+    <div class="cta-row">
+      <a class="btn" href="#start">Как начать играть</a>
+      <button class="ip" id="ip" data-ip="game1.solidhost.pro:29044">
+        <span class="ip-label">IP</span>
+        <span class="ip-value">game1.solidhost.pro:29044</span>
+        <span class="ip-copy" data-copy>копировать</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Состояние сервера">
+    <div class="panel-bar">
+      <span class="panel-title">Статус сервера</span>
+      <span class="panel-live" id="status"><i></i> <span id="status-text">проверка…</span></span>
+    </div>
+    <div class="panel-body">
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Версия</span><span class="stat-value">1.21.11 — новее</span></div>
+        <div class="stat"><span class="stat-label">Режим</span><span class="stat-value">Vanilla</span></div>
+        <div class="stat"><span class="stat-label">Портал</span><span class="stat-value">лобби → выживание</span></div>
+        <div class="stat"><span class="stat-label">Игроки</span><span class="stat-value" id="players">— / 20</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="mechanics">
+    <div class="section-head">
+      <p class="kicker">что работает</p>
+      <h2>Честные механики, <span class="serif">без нерфов</span></h2>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <span class="card-no">01</span>
+        <h3>Ванильные фермы</h3>
+        <p>Спавнеры, железные фермы, автофермы и голд-фермы работают как в обычном выживании — лимиты не режут.</p>
+      </article>
+      <article class="card">
+        <span class="card-no">02</span>
+        <h3>Дюпы разрешены</h3>
+        <p>Ванильные дюпы не заблокированы: ковровые, поршневые и остальные классические схемы работают.</p>
+      </article>
+      <article class="card">
+        <span class="card-no">03</span>
+        <h3>Размножение мобов</h3>
+        <p>Животные размножаются без ограничений, спавн не урезан. Нужны кровати и еда — как в ванили.</p>
+      </article>
+      <article class="card">
+        <span class="card-no">04</span>
+        <h3>Лобби и портал</h3>
+        <p>Новичок попадает в лобби, проходит через портал и оказывается в основном мире — без телепортов по командам.</p>
+      </article>
+      <article class="card">
+        <span class="card-no">05</span>
+        <h3>Без телепортов</h3>
+        <p>Отключены home, sethome и tpa — перемещение только ногами, лошадьми и своими порталами.</p>
+      </article>
+      <article class="card">
+        <span class="card-no">06</span>
+        <h3>Пивоварение</h3>
+        <p>BreweryX: свои рецепты напитков, эффекты и коллекция. <a class="card-link" href="recipes.html">Рецепты и гайд по варке →</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="start">
+    <div class="section-head">
+      <p class="kicker">вход на сервер</p>
+      <h2>Три шага до <span class="serif">игры</span></h2>
+    </div>
+    <ol class="steps">
+      <li><span class="step-no">1</span><div><h3>Заявка в Discord</h3><p>Подай заявку в канале, дождись одобрения — доступ выдаётся на вайтлист автоматически.</p></div></li>
+      <li><span class="step-no">2</span><div><h3>Клиент и IP</h3><p>Запусти Minecraft 1.21.11 или новее и добавь сервер <code>game1.solidhost.pro:29044</code> — версии ниже 1.21.11 сервер не принимает.</p></div></li>
+      <li><span class="step-no">3</span><div><h3>Лобби → мир</h3><p>После входа ты в лобби. Пройди через портал — и стройся в выживании.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="section" id="rules">
+    <div class="section-head">
+      <p class="kicker">правила</p>
+      <h2>Коротко и <span class="serif">по делу</span></h2>
+    </div>
+    <ul class="rules">
+      <li>Без читов, x-ray и стороннего ПО, дающего преимущество.</li>
+      <li>Гриферство и лаг-машины — бан без разбора: все действия логируются и откатываются.</li>
+      <li>Уважай игроков в чате. Конфликты решаются в Discord, а не спамом.</li>
+      <li>Нашёл баг — сообщи в Discord, а не используй его для наживы.</li>
+    </ul>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="section-head">
+      <p class="kicker">вопросы</p>
+      <h2>FAQ</h2>
+    </div>
+    <div class="faq">
+      <details><summary>С какой версии можно зайти?</summary><p>С 1.21.11 и новее: свежие клиенты подключаются через ViaVersion, версии ниже 1.21.11 не поддерживаются.</p></details>
+      <details><summary>Нужен ли вайтлист?</summary><p>Да. Заявка подаётся в Discord, после одобрения ник добавляется в вайтлист автоматически.</p></details>
+      <details><summary>Почему нет /home и /tpa?</summary><p>Так задумано: перемещение только по миру. Это часть концепции ванильного выживания.</p></details>
+      <details><summary>Когда будет гайд по пивоварению?</summary><p>Скоро: соберём рецепты BreweryX и выложим отдельной страницей с ингредиентами и эффектами.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-brand"><span class="brand-mark small" aria-hidden="true">☀</span> ꜱᴏʟᴀʀ</div>
+  <p>game1.solidhost.pro:29044 · Paper 1.21.11</p>
+  <p class="footer-muted">SolarVanilla · ванильное выживание</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
