@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script>document.documentElement.classList.add('intro');</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Профиль — SolarVanilla</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="index.html">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 2.2v2.6M12 19.2v2.6M2.2 12h2.6M19.2 12h2.6M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M19.1 4.9l-1.9 1.9M6.8 17.2l-1.9 1.9"/></g></svg>
+    </span>
+    <span class="brand-name">ꜱᴏʟᴀʀ</span>
+  </a>
+  <nav class="nav-links">
+    <a href="index.html">Главная</a>
+    <a href="recipes.html">Рецепты</a>
+    <a href="index.html#faq">FAQ</a>
+  </nav>
+  <a class="nav-cta" href="index.html#start">Играть <span aria-hidden="true">↗</span></a>
+</header>
+
+<main>
+  <section class="section" style="padding-top: 90px">
+    <div class="section-head">
+      <p class="kicker">аккаунт</p>
+      <h2>Профиль <span class="serif">игрока</span></h2>
+    </div>
+
+    <div class="profile-card" id="profile">
+      <p class="profile-status" id="profile-status">Проверяем вход…</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-brand"><span class="brand-mark small" aria-hidden="true">☀</span> ꜱᴏʟᴀʀ</div>
+  <p>game1.solidhost.pro:29044 · Paper 1.21.11</p>
+  <p class="footer-muted">Вход через Discord</p>
+</footer>
+
+<script>
+  const AUTH_BASE = 'https://solarvanilla-auth.solarclient-ru.workers.dev';
+  const box = document.getElementById('profile');
+  const status = document.getElementById('profile-status');
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function renderLogin() {
+    status.remove();
+    const title = el('h3', 'profile-name', 'Вход через Discord');
+    const hint = el('p', 'profile-hint', 'Авторизуйся, чтобы видеть свой ник, статус заявки и онлайн на сервере.');
+    const link = el('a', 'btn', 'Войти через Discord');
+    link.href = AUTH_BASE + '/auth/discord';
+    box.append(title, hint, link);
+  }
+
+  function renderProfile(data) {
+    status.remove();
+    const head = el('div', 'profile-head');
+    const avatar = document.createElement('img');
+    avatar.className = 'profile-avatar';
+    avatar.alt = '';
+    avatar.src = data.discord && data.discord.avatar
+      ? 'https://cdn.discordapp.com/avatars/' + data.discord.id + '/' + data.discord.avatar + '.png?size=128'
+      : 'assets/hud/golden-apple.png';
+    const meta = el('div', 'profile-meta');
+    meta.append(el('h3', 'profile-name', (data.discord && data.discord.username) || 'Discord'));
+    meta.append(el('p', 'profile-hint', 'Discord ID: ' + ((data.discord && data.discord.id) || '—')));
+    head.append(avatar, meta);
+
+    const grid = el('dl', 'profile-grid');
+    const player = data.player || {};
+    const rows = [
+      ['Ник в Minecraft', player.nick || 'не привязан'],
+      ['Заявка', player.application || 'нет данных'],
+      ['Вайтлист', player.whitelist || 'нет данных'],
+      ['Сейчас', player.online ? 'онлайн' : 'офлайн'],
+      ['Последний вход', player.lastSeen || '—'],
+    ];
+    rows.forEach(([label, value]) => {
+      const row = el('div', 'profile-row');
+      row.append(el('dt', '', label), el('dd', '', String(value)));
+      grid.append(row);
+    });
+
+    const logout = el('a', 'profile-logout', 'Выйти');
+    logout.href = AUTH_BASE + '/auth/logout';
+
+    box.append(head, grid, logout);
+  }
+
+  fetch(AUTH_BASE + '/api/me', { credentials: 'include', cache: 'no-store' })
+    .then((res) => {
+      if (res.status === 401) return null;
+      if (!res.ok) throw new Error('status ' + res.status);
+      return res.json();
+    })
+    .then((data) => (data && data.authenticated ? renderProfile(data) : renderLogin()))
+    .catch(() => {
+      status.textContent = 'Не удалось связаться с авторизацией. Попробуй позже.';
+    });
+</script>
+<script src="script.js"></script>
+</body>
+</html>
