@@ -142,6 +142,15 @@
     return hours + ' ч ' + minutes + ' мин';
   }
 
+  function plural(count, one, few, many) {
+    const n = Math.abs(Number(count) || 0) % 100;
+    const d = n % 10;
+    if (n > 10 && n < 20) return count + ' ' + many;
+    if (d > 1 && d < 5) return count + ' ' + few;
+    if (d === 1) return count + ' ' + one;
+    return count + ' ' + many;
+  }
+
   function formatWhen(epochSeconds) {
     if (!epochSeconds) return '—';
     const date = new Date(Number(epochSeconds) * 1000);
@@ -209,8 +218,8 @@
     [
       ['Время в игре', formatPlaytime(mc.playtimeSeconds)],
       ['Последний вход', formatWhen(mc.lastSeen)],
-      ['Инвентарь', (mc.inventory || []).length + ' предметов'],
-      ['Эндер-сундук', (mc.ender || []).length + ' предметов'],
+      ['Инвентарь', plural((mc.inventory || []).length, 'предмет', 'предмета', 'предметов')],
+      ['Эндер-сундук', plural((mc.ender || []).length, 'предмет', 'предмета', 'предметов')],
     ].forEach(([label, value]) => {
       const row = el('div', 'profile-row');
       row.append(el('dt', '', label), el('dd', '', String(value)));
